@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Time Value of Money Lab</title>
+    <style>
+      :root {
+        --page-bg: #ebf2f7;
+        --card-bg: rgba(255, 255, 255, 0.82);
+        --text: #191919;
+        --muted: #747474;
+        --border: rgba(140, 29, 64, 0.18);
+        --maroon: #8c1d40;
+        --maroon-deep: #5c1230;
+        --gold: #ffc627;
+        --gold-deep: #e5b01f;
+        --gray-button: #747474;
+        --shadow: 0 28px 80px rgba(92, 18, 48, 0.11);
+        --radius: 30px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        background:
+          radial-gradient(circle at top center, rgba(255, 255, 255, 0.95), transparent 36%),
+          radial-gradient(circle at left top, rgba(255, 198, 39, 0.15), transparent 24%),
+          linear-gradient(180deg, #fcfaf6 0%, #f5efe6 54%, #f3ecdf 100%);
+        color: var(--text);
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .page-shell {
+        width: min(1420px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 28px 0 52px;
+      }
+
+      .hero {
+        text-align: center;
+        margin-bottom: 26px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--maroon);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2.5rem, 3.4vw, 4.35rem);
+        line-height: 1.05;
+        letter-spacing: -0.065em;
+        font-weight: 800;
+      }
+
+      .card {
+        background: var(--card-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .intro-card {
+        width: min(1360px, calc(100% - 180px));
+        margin: 0 auto 38px;
+        padding: 28px 34px 32px;
+      }
+
+      .intro-copy {
+        margin: 0 0 22px;
+        font-size: clamp(1.2rem, 1.3vw, 1.55rem);
+        line-height: 1.85;
+      }
+
+      .intro-copy strong {
+        font-weight: 800;
+      }
+
+      .definition-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .definition-tile {
+        padding: 20px 22px;
+        background: linear-gradient(180deg, rgba(255, 251, 242, 0.96), rgba(250, 244, 230, 0.92));
+        border: 1px solid rgba(140, 29, 64, 0.12);
+        border-left: 5px solid var(--maroon);
+        border-radius: 16px;
+        font-size: clamp(1rem, 1.15vw, 1.15rem);
+        line-height: 1.45;
+      }
+
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: minmax(420px, 0.95fr) minmax(520px, 1.05fr);
+        gap: 44px;
+        align-items: stretch;
+      }
+
+      .calculator-card,
+      .quiz-card {
+        padding: 0 26px 28px;
+      }
+
+      .calculator-card {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .calculator-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 14px;
+        background: linear-gradient(90deg, var(--gold) 0%, #ffd86f 100%);
+      }
+
+      .calculator-header {
+        padding: 34px 10px 18px;
+      }
+
+      .calculator-eyebrow {
+        margin: 0 0 6px;
+        color: var(--maroon);
+        font-size: 0.82rem;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .calculator-header h2 {
+        margin: 0;
+        font-size: 2rem;
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+      }
+
+      .calculator-shell {
+        margin: 0 10px;
+      }
+
+      .calculator-display {
+        padding: 20px 22px 24px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #1f1c21 0%, #2b252d 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+
+      .display-label {
+        margin: 0 0 12px;
+        color: rgba(255, 255, 255, 0.58);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .display-expression {
+        min-height: 32px;
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 1rem;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+
+      .display-result {
+        margin-top: 8px;
+        color: #ffffff;
+        font-size: clamp(2rem, 3vw, 2.6rem);
+        font-weight: 800;
+        line-height: 1.1;
+        text-align: right;
+      }
+
+      .calculator-presets {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .preset-chip {
+        border: 1px solid rgba(140, 29, 64, 0.16);
+        border-radius: 999px;
+        background: rgba(255, 251, 245, 0.96);
+        color: var(--maroon);
+        padding: 12px 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .calculator-function-row,
+      .calculator-keypad {
+        display: grid;
+        gap: 12px;
+      }
+
+      .calculator-function-row {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        margin-top: 20px;
+      }
+
+      .calculator-keypad {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-top: 12px;
+      }
+
+      .calculator-tvm-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .calc-key {
+        min-height: 64px;
+        border: 1px solid rgba(25, 25, 25, 0.08);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text);
+        font-size: 1.1rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 12px 22px rgba(25, 25, 25, 0.05);
+      }
+
+      .calc-key-operator {
+        background: rgba(140, 29, 64, 0.08);
+        color: var(--maroon);
+      }
+
+      .calc-key-utility {
+        background: rgba(25, 25, 25, 0.06);
+      }
+
+      .calc-key-tvm {
+        background: linear-gradient(180deg, #fff5d3 0%, #f7e4a5 100%);
+        color: #5f4610;
+      }
+
+      .calc-key-gold {
+        background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+        color: #191919;
+      }
+
+      .calc-key-wide {
+        grid-column: span 2;
+      }
+
+      .calculator-help {
+        margin: 18px 0 0;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: rgba(140, 29, 64, 0.06);
+        color: #4d3c42;
+      }
+
+      .calculator-help p {
+        margin: 0;
+      }
+
+      .quiz-card {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .quiz-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 14px;
+        background: linear-gradient(90deg, var(--maroon) 0%, #b13b62 100%);
+      }
+
+      .status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 42px 10px 22px;
+        border-bottom: 1px solid rgba(213, 223, 231, 0.88);
+        font-size: clamp(1rem, 1.15vw, 1.2rem);
+        font-weight: 700;
+      }
+
+      .score {
+        color: var(--maroon);
+      }
+
+      .scenario-box {
+        margin: 24px 10px 30px;
+        padding: 28px 32px;
+        min-height: 224px;
+        border: 1px solid rgba(140, 29, 64, 0.16);
+        border-left: 7px solid var(--gold);
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at top right, rgba(255, 198, 39, 0.2), transparent 30%),
+          linear-gradient(180deg, rgba(255, 251, 244, 0.95) 0%, rgba(249, 243, 230, 0.98) 100%);
+        font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+        line-height: 1.7;
+      }
+
+      .scenario-box strong {
+        font-weight: 800;
+      }
+
+      .example-box {
+        margin: -8px 10px 24px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: rgba(255, 251, 245, 0.94);
+        border: 1px solid rgba(140, 29, 64, 0.14);
+        color: #4b3d44;
+        line-height: 1.55;
+      }
+
+      .example-box p {
+        margin: 0;
+      }
+
+      .example-box p + p {
+        margin-top: 8px;
+      }
+
+      .input-label {
+        display: block;
+        margin: 0 10px 12px;
+        font-size: clamp(1.2rem, 1.4vw, 1.5rem);
+        font-weight: 800;
+      }
+
+      #future-value {
+        width: calc(100% - 20px);
+        margin: 0 10px 28px;
+        padding: 22px 26px;
+        border: 1px solid rgba(184, 199, 213, 0.9);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.92);
+        font-size: clamp(1.1rem, 1.35vw, 1.35rem);
+        color: var(--text);
+        outline: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      #future-value:focus {
+        border-color: rgba(140, 29, 64, 0.75);
+        box-shadow: 0 0 0 4px rgba(140, 29, 64, 0.12);
+      }
+
+      #future-value::placeholder {
+        color: #99a4b0;
+      }
+
+      .feedback {
+        min-height: 28px;
+        margin: 0 10px 18px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .feedback.is-correct {
+        color: var(--maroon);
+      }
+
+      .feedback.is-error {
+        color: #bd4f53;
+      }
+
+      .intervention {
+        margin: 0 10px 20px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(255, 247, 216, 0.92), rgba(255, 241, 194, 0.94));
+        border: 1px solid rgba(240, 206, 105, 0.6);
+        color: #825f15;
+        line-height: 1.55;
+      }
+
+      .button-row {
+        display: grid;
+        grid-template-columns: 1.9fr 1fr;
+        gap: 16px;
+        margin: 0 10px 18px;
+      }
+
+      .btn {
+        border: 0;
+        border-radius: 18px;
+        padding: 20px 24px;
+        font-weight: 800;
+        color: #fff;
+        cursor: pointer;
+        transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.02);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-submit {
+        background: linear-gradient(180deg, var(--maroon) 0%, var(--maroon-deep) 100%);
+        box-shadow: 0 18px 30px rgba(140, 29, 64, 0.22);
+      }
+
+      .btn-next {
+        background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+        box-shadow: 0 18px 30px rgba(255, 198, 39, 0.26);
+        color: #191919;
+      }
+
+      .btn-toggle {
+        width: calc(100% - 20px);
+        margin: 0 10px;
+        background: linear-gradient(180deg, #8d8d8d 0%, #6f6f6f 100%);
+      }
+
+      .formula-sheet {
+        margin: 18px 10px 0;
+        padding: 18px 22px;
+        border-radius: 16px;
+        background: rgba(255, 251, 245, 0.94);
+        border: 1px solid rgba(140, 29, 64, 0.16);
+        color: #3d4b59;
+      }
+
+      .formula-sheet p {
+        margin: 0;
+      }
+
+      .formula-sheet p + p {
+        margin-top: 8px;
+      }
+
+      @media (max-width: 1120px) {
+        .intro-card {
+          width: 100%;
+        }
+
+        .workspace-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page-shell {
+          width: min(100% - 24px, 100%);
+          padding-top: 20px;
+        }
+
+        .intro-card,
+        .calculator-card,
+        .quiz-card {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .definition-grid,
+        .button-row,
+        .calculator-presets {
+          grid-template-columns: 1fr;
+        }
+
+        .status-row {
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .scenario-box {
+          min-height: auto;
+          padding: 20px 22px;
+        }
+
+        .calculator-function-row,
+        .calculator-keypad {
+          gap: 10px;
+        }
+
+        .calculator-function-row {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .calculator-tvm-row {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .calc-key {
+          min-height: 58px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="hero">
+        <p class="eyebrow">Interactive Finance Practice</p>
+        <h1>Time Value of Money Lab</h1>
+      </header>
+
+      <section class="card intro-card">
+        <p class="intro-copy">
+          <strong>What is TVM?</strong>
+          It is the concept that a dollar today is worth more than a dollar in the future because of its
+          <em>earning potential.</em>
+          To calculate this, we use four key variables:
+        </p>
+
+        <div class="definition-grid">
+          <article class="definition-tile">
+            <strong>PV (Present Value):</strong>
+            <span>The amount you have right now.</span>
+          </article>
+          <article class="definition-tile">
+            <strong>FV (Future Value):</strong>
+            <span>The amount you will have later.</span>
+          </article>
+          <article class="definition-tile">
+            <strong>r (Rate):</strong>
+            <span>The annual interest rate (as a decimal).</span>
+          </article>
+          <article class="definition-tile">
+            <strong>n (Periods):</strong>
+            <span>The number of years the money grows.</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="card calculator-card">
+          <div class="calculator-header">
+            <p class="calculator-eyebrow">Financial Calculator</p>
+            <h2>TVM Helper</h2>
+          </div>
+
+          <div class="calculator-shell">
+            <div class="calculator-display">
+              <p class="display-label">Display</p>
+              <div id="calculator-expression" class="display-expression">0</div>
+              <div id="calculator-result" class="display-result">$0.00</div>
+            </div>
+
+            <div class="calculator-presets">
+              <button class="preset-chip" type="button" data-calc-action="load-pv">Load PV</button>
+              <button class="preset-chip" type="button" data-calc-action="load-fv">Load FV</button>
+              <button class="preset-chip" type="button" data-calc-action="load-rate">Load Rate</button>
+              <button class="preset-chip" type="button" data-calc-action="load-n">Load N</button>
+            </div>
+
+            <div class="calculator-function-row">
+              <button class="calc-key calc-key-utility" type="button" data-calc-action="clear">Clear</button>
+              <button class="calc-key calc-key-utility" type="button" data-calc-action="backspace">DEL</button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-action="power">x<sup>y</sup></button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-value="(">(</button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-value=")">)</button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-value="%">%</button>
+            </div>
+
+            <div class="calculator-keypad">
+              <button class="calc-key" type="button" data-calc-value="7">7</button>
+              <button class="calc-key" type="button" data-calc-value="8">8</button>
+              <button class="calc-key" type="button" data-calc-value="9">9</button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-value="/">÷</button>
+
+              <button class="calc-key" type="button" data-calc-value="4">4</button>
+              <button class="calc-key" type="button" data-calc-value="5">5</button>
+              <button class="calc-key" type="button" data-calc-value="6">6</button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-value="*">×</button>
+
+              <button class="calc-key" type="button" data-calc-value="1">1</button>
+              <button class="calc-key" type="button" data-calc-value="2">2</button>
+              <button class="calc-key" type="button" data-calc-value="3">3</button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-value="-">−</button>
+
+              <button class="calc-key" type="button" data-calc-value="0">0</button>
+              <button class="calc-key" type="button" data-calc-value=".">.</button>
+              <button class="calc-key calc-key-gold" type="button" data-calc-action="equals">=</button>
+              <button class="calc-key calc-key-operator" type="button" data-calc-value="+">+</button>
+            </div>
+
+            <div class="calculator-tvm-row">
+              <button class="calc-key calc-key-gold" type="button" data-calc-action="use-result">Use Result</button>
+            </div>
+
+            <div class="calculator-help">
+              <p><strong>Tip:</strong> Use the scenario values, or load them into the calculator with the quick keys above.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card quiz-card">
+          <div class="status-row">
+            <p>Progress: <strong class="progress-value">0 / 5</strong></p>
+            <p>Running Score: <strong class="score">0%</strong></p>
+          </div>
+
+          <div id="scenario-text" class="scenario-box">Initializing Lab...</div>
+
+          <div class="example-box">
+            <p><strong>Equation:</strong> <span id="example-calculation">Loading formula...</span></p>
+            <p><strong>Calculator pattern:</strong> <span id="calculator-example">Loading calculator pattern...</span></p>
+          </div>
+
+          <label id="input-label" class="input-label" for="future-value">Your Answer:</label>
+          <input id="future-value" type="text" inputmode="decimal" placeholder="Enter amount..." />
+          <p class="feedback" aria-live="polite"></p>
+          <div id="intervention" class="intervention" hidden></div>
+
+          <div class="button-row">
+            <button class="btn btn-submit" type="button">Submit Answer</button>
+            <button class="btn btn-next" type="button">Next Scenario</button>
+          </div>
+
+          <button class="btn btn-toggle" type="button" aria-expanded="false" aria-controls="formula-sheet">
+            Show/Hide Formula Sheet
+          </button>
+
+          <div id="formula-sheet" class="formula-sheet" hidden>
+            <p><strong>Formula:</strong> FV = PV × (1 + r)<sup>n</sup></p>
+            <p><strong>Formula:</strong> PV = FV / (1 + r)<sup>n</sup></p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const toggleButton = document.querySelector(".btn-toggle");
+      const formulaSheet = document.querySelector("#formula-sheet");
+      const input = document.querySelector("#future-value");
+      const submitButton = document.querySelector(".btn-submit");
+      const nextButton = document.querySelector(".btn-next");
+      const feedback = document.querySelector(".feedback");
+      const intervention = document.querySelector("#intervention");
+      const score = document.querySelector(".score");
+      const progressValue = document.querySelector(".progress-value");
+      const scenarioText = document.querySelector("#scenario-text");
+      const inputLabel = document.querySelector("#input-label");
+      const exampleCalculation = document.querySelector("#example-calculation");
+      const calculatorExample = document.querySelector("#calculator-example");
+      const calculatorExpression = document.querySelector("#calculator-expression");
+      const calculatorResult = document.querySelector("#calculator-result");
+      const calculatorButtons = document.querySelectorAll("[data-calc-value], [data-calc-action]");
+      const targetScenarios = 5;
+
+      const scorm = window.API || (window.parent ? window.parent.API : null);
+
+      function formatNumber(value) {
+        return Number(value).toLocaleString("en-US");
+      }
+
+      function createScenarioBank() {
+        const scenarioBank = [];
+        const fvTemplates = [
+          {
+            label: "Emergency Fund",
+            amounts: [1800, 2200, 2600, 3000, 3400, 3800, 4200, 4600, 5000, 5400],
+            rates: [0.03, 0.032, 0.035, 0.038, 0.04, 0.042, 0.045, 0.048, 0.05, 0.052],
+            years: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            text: (amount, rate, years) =>
+              `<strong>Emergency Fund:</strong> You save <strong>$${formatNumber(amount)}</strong> at <strong>${Math.round(
+                rate * 100
+              )}%</strong> interest. What is the value after <strong>${years} years</strong>?`,
+          },
+          {
+            label: "Retirement Power",
+            amounts: [2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000],
+            rates: [0.07, 0.075, 0.08, 0.082, 0.085, 0.088, 0.09, 0.092, 0.095, 0.1],
+            years: [18, 20, 22, 24, 26, 28, 30, 32, 35, 40],
+            text: (amount, rate, years) =>
+              `<strong>Retirement Power:</strong> You invest <strong>$${formatNumber(amount)}</strong> today at <strong>${Math.round(
+                rate * 100
+              )}%</strong> average return. What is it worth <strong>${years} years</strong> later?`,
+          },
+          {
+            label: "Luxury Purchase Tradeoff",
+            amounts: [4000, 5000, 6000, 7000, 8000, 9000, 10000, 12000, 14000, 16000],
+            rates: [0.05, 0.055, 0.06, 0.062, 0.065, 0.068, 0.07, 0.072, 0.075, 0.078],
+            years: [6, 8, 10, 12, 14, 16, 18, 20, 22, 24],
+            text: (amount, rate, years) =>
+              `<strong>Luxury Tradeoff:</strong> Instead of spending <strong>$${formatNumber(amount)}</strong>, you invest it at <strong>${Math.round(
+                rate * 100
+              )}%</strong> for <strong>${years} years</strong>. What is the Future Value?`,
+          },
+          {
+            label: "Credit Card Debt",
+            amounts: [1200, 1500, 1800, 2100, 2500, 3000, 3600, 4200, 4800, 5500],
+            rates: [0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21, 0.22, 0.24],
+            years: [2, 2, 3, 3, 3, 4, 4, 4, 5, 5],
+            text: (amount, rate, years) =>
+              `<strong>Credit Card Debt:</strong> You owe <strong>$${formatNumber(amount)}</strong>. If the interest is <strong>${Math.round(
+                rate * 100
+              )}%</strong> and you don't pay for <strong>${years} years</strong>, what is the new balance?`,
+          },
+          {
+            label: "Side Hustle",
+            amounts: [700, 900, 1100, 1300, 1500, 1750, 2000, 2250, 2500, 3000],
+            rates: [0.05, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09, 0.095, 0.1],
+            years: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+            text: (amount, rate, years) =>
+              `<strong>Side Hustle:</strong> You make <strong>$${formatNumber(amount)}</strong> from a gig and invest it at <strong>${Math.round(
+                rate * 100
+              )}%</strong> for <strong>${years} years</strong>. What is the Future Value?`,
+          },
+          {
+            label: "Travel Fund",
+            amounts: [1000, 1400, 1800, 2200, 2600, 3000, 3400, 3800, 4200, 4600],
+            rates: [0.03, 0.035, 0.04, 0.042, 0.045, 0.048, 0.05, 0.052, 0.055, 0.058],
+            years: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+            text: (amount, rate, years) =>
+              `<strong>Travel Fund:</strong> You set aside <strong>$${formatNumber(amount)}</strong> at <strong>${Math.round(
+                rate * 100
+              )}%</strong> interest. What will it grow to in <strong>${years} years</strong>?`,
+          },
+        ];
+
+        const pvTemplates = [
+          {
+            label: "Tesla Goal",
+            amounts: [35000, 42000, 50000, 60000, 68000, 75000, 82000, 90000, 98000, 110000],
+            rates: [0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09, 0.095],
+            years: [3, 4, 5, 5, 6, 6, 7, 8, 9, 10],
+            text: (amount, rate, years) =>
+              `<strong>Vehicle Goal:</strong> You want <strong>$${formatNumber(amount)}</strong> in <strong>${years} years</strong>. At <strong>${Math.round(
+                rate * 100
+              )}%</strong> return, what do you need <strong>today</strong>?`,
+          },
+          {
+            label: "Startup Exit",
+            amounts: [80000, 100000, 125000, 150000, 180000, 220000, 250000, 300000, 350000, 400000],
+            rates: [0.08, 0.09, 0.1, 0.11, 0.12, 0.125, 0.13, 0.135, 0.14, 0.15],
+            years: [3, 4, 5, 5, 6, 6, 7, 8, 9, 10],
+            text: (amount, rate, years) =>
+              `<strong>Startup Exit:</strong> An investor promises you <strong>$${formatNumber(amount)}</strong> in <strong>${years} years</strong>. If your discount rate is <strong>${Math.round(
+                rate * 100
+              )}%</strong>, what is that promise worth <strong>today</strong>?`,
+          },
+          {
+            label: "College Fund",
+            amounts: [30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000],
+            rates: [0.04, 0.045, 0.05, 0.052, 0.055, 0.058, 0.06, 0.062, 0.065, 0.068],
+            years: [5, 6, 7, 8, 9, 10, 11, 12, 14, 15],
+            text: (amount, rate, years) =>
+              `<strong>College Fund:</strong> You want <strong>$${formatNumber(amount)}</strong> for school in <strong>${years} years</strong>. At <strong>${Math.round(
+                rate * 100
+              )}%</strong> interest, what must you deposit <strong>today</strong>?`,
+          },
+          {
+            label: "Lottery Choice",
+            amounts: [250000, 350000, 500000, 650000, 800000, 1000000, 1200000, 1500000, 1800000, 2000000],
+            rates: [0.03, 0.035, 0.04, 0.045, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075],
+            years: [8, 10, 12, 15, 18, 20, 22, 25, 28, 30],
+            text: (amount, rate, years) =>
+              `<strong>Lottery Choice:</strong> You can take a lump sum today or <strong>$${formatNumber(amount)}</strong> in <strong>${years} years</strong>. At <strong>${Math.round(
+                rate * 100
+              )}%</strong> interest, what is the Present Value?`,
+          },
+          {
+            label: "Boat Goal",
+            amounts: [12000, 16000, 20000, 24000, 28000, 32000, 35000, 40000, 45000, 50000],
+            rates: [0.03, 0.032, 0.035, 0.038, 0.04, 0.042, 0.045, 0.048, 0.05, 0.055],
+            years: [2, 3, 4, 4, 5, 5, 6, 7, 8, 9],
+            text: (amount, rate, years) =>
+              `<strong>Boat Goal:</strong> You want a <strong>$${formatNumber(amount)}</strong> boat in <strong>${years} years</strong>. At <strong>${Math.round(
+                rate * 100
+              )}%</strong> interest, what is the required Present Value?`,
+          },
+          {
+            label: "Down Payment",
+            amounts: [15000, 20000, 25000, 30000, 40000, 50000, 60000, 70000, 80000, 90000],
+            rates: [0.035, 0.04, 0.045, 0.05, 0.052, 0.055, 0.058, 0.06, 0.062, 0.065],
+            years: [2, 3, 4, 5, 5, 6, 7, 8, 9, 10],
+            text: (amount, rate, years) =>
+              `<strong>Home Down Payment:</strong> You need <strong>$${formatNumber(amount)}</strong> in <strong>${years} years</strong>. At <strong>${Math.round(
+                rate * 100
+              )}%</strong>, how much should you invest <strong>today</strong>?`,
+          },
+        ];
+
+        [...fvTemplates, ...pvTemplates].forEach((template) => {
+          template.amounts.forEach((amount, index) => {
+            const rate = template.rates[index];
+            const years = template.years[index];
+            const type = fvTemplates.includes(template) ? "FV" : "PV";
+            scenarioBank.push({
+              id: `${template.label}-${index + 1}`,
+              text: template.text(amount, rate, years),
+              type,
+              pv: type === "FV" ? amount : undefined,
+              fv: type === "PV" ? amount : undefined,
+              r: rate,
+              n: years,
+            });
+          });
+        });
+
+        return scenarioBank;
+      }
+
+      const scenarios = createScenarioBank();
+
+      let scenariosCompleted = 0;
+      let totalPointsEarned = 0;
+      let attempts = 0;
+      let scenarioActive = true;
+      let currentScenario = null;
+      let calcExpression = "0";
+      let calcResult = 0;
+      let calcDisplayMode = "currency";
+      let unusedScenarioIds = [];
+
+      const currency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+
+      const roundedCurrency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      });
+
+      function parseInput(value) {
+        return Number.parseFloat(value.replace(/[$,\s]/g, ""));
+      }
+
+      function setFeedback(message, state) {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.classList.remove("is-correct", "is-error");
+        feedback.hidden = !message;
+        if (state) feedback.classList.add(state);
+      }
+
+      function setIntervention(message) {
+        if (!intervention) return;
+        intervention.innerHTML = message;
+        intervention.hidden = !message;
+      }
+
+      function initSCORM() {
+        if (!scorm) return;
+        scorm.LMSInitialize("");
+        scorm.LMSSetValue("cmi.core.score.min", "0");
+        scorm.LMSSetValue("cmi.core.score.max", "100");
+        scorm.LMSSetValue("cmi.core.lesson_status", "incomplete");
+        scorm.LMSCommit("");
+      }
+
+      function updateLMS() {
+        const finalGrade = (totalPointsEarned / targetScenarios) * 100;
+        score.textContent = `${Math.round(finalGrade)}%`;
+        if (!scorm) return;
+        scorm.LMSSetValue(
+          "cmi.suspend_data",
+          JSON.stringify({
+            completed: scenariosCompleted,
+            required: targetScenarios,
+            points: totalPointsEarned,
+            bankSize: scenarios.length,
+          })
+        );
+        if (scenariosCompleted >= targetScenarios) {
+          scorm.LMSSetValue("cmi.core.score.raw", finalGrade.toString());
+          scorm.LMSSetValue("cmi.core.lesson_status", "completed");
+        } else {
+          scorm.LMSSetValue("cmi.core.lesson_status", "incomplete");
+        }
+        scorm.LMSCommit("");
+      }
+
+      function sanitizeExpression(expression) {
+        return expression.replace(/[^\d+\-*/().%^]/g, "");
+      }
+
+      function evaluateExpression(expression) {
+        const sanitized = sanitizeExpression(expression)
+          .replace(/(\d+(?:\.\d+)?)%/g, "($1/100)")
+          .replace(/\^/g, "**");
+        if (!sanitized) return 0;
+        try {
+          const result = Function(`"use strict"; return (${sanitized});`)();
+          return Number.isFinite(result) ? result : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function formatCalculatorDisplay(value, mode = calcDisplayMode) {
+        if (!Number.isFinite(value)) return "Error";
+        if (mode === "percent") return `${(value * 100).toFixed(2).replace(/\.00$/, "")}%`;
+        if (mode === "number") return String(value);
+        return currency.format(value);
+      }
+
+      function setCalculatorState(expression, result = calcResult, displayMode = calcDisplayMode) {
+        calcExpression = expression || "0";
+        calcResult = Number.isFinite(result) ? result : calcResult;
+        calcDisplayMode = displayMode;
+        calculatorExpression.textContent = calcExpression;
+        calculatorResult.textContent = formatCalculatorDisplay(calcResult, calcDisplayMode);
+      }
+
+      function appendCalculatorValue(value) {
+        const nextExpression = calcExpression === "0" ? value : `${calcExpression}${value}`;
+        const evaluated = evaluateExpression(nextExpression);
+        setCalculatorState(nextExpression, evaluated === null ? calcResult : evaluated);
+      }
+
+      function loadCalculatorValue(expressionValue, result, soloDisplayMode = "currency") {
+        if (expressionValue === null || expressionValue === undefined) return;
+        if (calcExpression === "0") {
+          setCalculatorState(String(expressionValue), result, soloDisplayMode);
+          return;
+        }
+
+        const nextExpression = `${calcExpression}${expressionValue}`;
+        const evaluated = evaluateExpression(nextExpression);
+        setCalculatorState(nextExpression, evaluated === null ? calcResult : evaluated, "currency");
+      }
+
+      function getCorrectValue(scenario) {
+        return scenario.type === "FV"
+          ? scenario.pv * Math.pow(1 + scenario.r, scenario.n)
+          : scenario.fv / Math.pow(1 + scenario.r, scenario.n);
+      }
+
+      function formatEquation(scenario, correctValue) {
+        if (scenario.type === "FV") {
+          return `Equation: ${roundedCurrency.format(scenario.pv)} × (1 + ${scenario.r})^${scenario.n} = ${roundedCurrency.format(correctValue)}`;
+        }
+        return `Equation: ${roundedCurrency.format(scenario.fv)} ÷ (1 + ${scenario.r})^${scenario.n} = ${roundedCurrency.format(correctValue)}`;
+      }
+
+      function updateExamples(scenario) {
+        if (!exampleCalculation || !calculatorExample) return;
+        if (scenario.type === "FV") {
+          exampleCalculation.innerHTML = `FV = PV × (1 + r)<sup>n</sup>`;
+          calculatorExample.textContent = `PV * (1 + r) ^ n`;
+          return;
+        }
+        exampleCalculation.innerHTML = `PV = FV ÷ (1 + r)<sup>n</sup>`;
+        calculatorExample.textContent = `FV / (1 + r) ^ n`;
+      }
+
+      function revealAnswer(correctValue) {
+        setIntervention(`<strong>Equation &amp; Answer:</strong><br>${formatEquation(currentScenario, correctValue)}`);
+      }
+
+      function finishScenario(correctValue) {
+        scenarioActive = false;
+        submitButton.disabled = true;
+        revealAnswer(correctValue);
+        updateLMS();
+      }
+
+      function loadRandomScenario() {
+        if (scenariosCompleted >= targetScenarios) {
+          window.alert("Lab complete! Your final score has been sent to the LMS.");
+          return;
+        }
+        if (!unusedScenarioIds.length) {
+          unusedScenarioIds = scenarios.map((scenario) => scenario.id);
+        }
+        attempts = 0;
+        scenarioActive = true;
+        submitButton.disabled = false;
+        const randomIndex = Math.floor(Math.random() * unusedScenarioIds.length);
+        const scenarioId = unusedScenarioIds.splice(randomIndex, 1)[0];
+        currentScenario = scenarios.find((scenario) => scenario.id === scenarioId);
+        scenarioText.innerHTML = currentScenario.text;
+        input.value = "";
+        inputLabel.textContent =
+          currentScenario.type === "FV" ? "Calculate Future Value ($):" : "Calculate Present Value ($):";
+        updateExamples(currentScenario);
+        setFeedback("", null);
+        setIntervention("");
+        setCalculatorState("0", 0, "currency");
+      }
+
+      function checkAnswer() {
+        if (!scenarioActive || !currentScenario) return;
+        const userValue = parseInput(input.value);
+        const correctValue = getCorrectValue(currentScenario);
+        if (Number.isNaN(userValue)) {
+          setFeedback("Enter a numeric dollar amount to check your answer.", "is-error");
+          return;
+        }
+        if (Math.abs(userValue - correctValue) < correctValue * 0.015) {
+          const points = attempts === 0 ? 1 : 0.5;
+          totalPointsEarned += points;
+          scenariosCompleted += 1;
+          progressValue.textContent = `${scenariosCompleted} / ${targetScenarios}`;
+          setFeedback("Correct.", "is-correct");
+          finishScenario(correctValue);
+          return;
+        }
+        attempts += 1;
+        setFeedback(
+          attempts === 1 ? "Incorrect. Try one more time for half credit." : "Incorrect. 0.25 completion credit awarded.",
+          "is-error"
+        );
+        if (attempts < 2) return;
+        totalPointsEarned += 0.25;
+        scenariosCompleted += 1;
+        progressValue.textContent = `${scenariosCompleted} / ${targetScenarios}`;
+        finishScenario(correctValue);
+      }
+
+      function handleCalculatorAction(action) {
+        if (!currentScenario) return;
+        switch (action) {
+          case "clear":
+            setCalculatorState("0", 0, "currency");
+            break;
+          case "backspace": {
+            const nextExpression = calcExpression.length > 1 ? calcExpression.slice(0, -1) : "0";
+            const evaluated = evaluateExpression(nextExpression);
+            setCalculatorState(nextExpression, evaluated === null ? 0 : evaluated);
+            break;
+          }
+          case "equals": {
+            const evaluated = evaluateExpression(calcExpression);
+            if (evaluated === null) {
+              calculatorResult.textContent = "Error";
+              return;
+            }
+            setCalculatorState(String(evaluated), evaluated, "currency");
+            break;
+          }
+          case "use-result":
+            input.value = Number.isFinite(calcResult) ? calcResult.toFixed(2) : "";
+            break;
+          case "power":
+            appendCalculatorValue("^");
+            break;
+          case "load-pv":
+            if (currentScenario.pv !== undefined) {
+              loadCalculatorValue(String(currentScenario.pv), currentScenario.pv, "currency");
+            }
+            break;
+          case "load-fv":
+            if (currentScenario.fv !== undefined) {
+              loadCalculatorValue(String(currentScenario.fv), currentScenario.fv, "currency");
+            }
+            break;
+          case "load-rate":
+            loadCalculatorValue(`${((currentScenario.r ?? 0) * 100).toFixed(2).replace(/\.00$/, "")}%`, currentScenario.r ?? 0, "percent");
+            break;
+          case "load-n":
+            loadCalculatorValue(String(currentScenario.n ?? 0), currentScenario.n ?? 0, "number");
+            break;
+          default:
+            break;
+        }
+      }
+
+      if (toggleButton && formulaSheet) {
+        toggleButton.addEventListener("click", () => {
+          const shouldExpand = toggleButton.getAttribute("aria-expanded") !== "true";
+          toggleButton.setAttribute("aria-expanded", String(shouldExpand));
+          formulaSheet.hidden = !shouldExpand;
+        });
+      }
+
+      if (submitButton && input) {
+        submitButton.addEventListener("click", checkAnswer);
+      }
+
+      if (input) {
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            submitButton?.click();
+          }
+        });
+      }
+
+      if (nextButton) {
+        nextButton.addEventListener("click", loadRandomScenario);
+      }
+
+      calculatorButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const value = button.getAttribute("data-calc-value");
+          const action = button.getAttribute("data-calc-action");
+          if (value) {
+            appendCalculatorValue(value);
+            return;
+          }
+          if (action) {
+            handleCalculatorAction(action);
+          }
+        });
+      });
+
+      window.addEventListener("load", () => {
+        initSCORM();
+        loadRandomScenario();
+      });
+    </script>
+  </body>
+</html>
